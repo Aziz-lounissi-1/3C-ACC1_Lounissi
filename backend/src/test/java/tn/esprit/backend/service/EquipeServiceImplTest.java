@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
+import tn.esprit.backend.exception.ResourceNotFoundException;
 import tn.esprit.backend.repository.EntrepriseRepository;
 import tn.esprit.backend.repository.EquipeRepository;
 import tn.esprit.backend.repository.ProjetRepository;
@@ -86,6 +87,40 @@ class EquipeServiceImplTest {
         Equipe result = equipeService.assignEquipeToProjet(1L, 4L);
 
         assertTrue(result.getProjets().contains(p));
+    }
+
+    @Test
+    void assignEquipeToEntreprise_unknownEquipe_throwsNotFound() {
+        when(equipeRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> equipeService.assignEquipeToEntreprise(99L, 1L));
+        verify(equipeRepository, never()).save(any());
+    }
+
+    @Test
+    void assignEquipeToEntreprise_unknownEntreprise_throwsNotFound() {
+        when(equipeRepository.findById(1L)).thenReturn(Optional.of(equipe(1L)));
+        when(entrepriseRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> equipeService.assignEquipeToEntreprise(1L, 99L));
+    }
+
+    @Test
+    void assignEquipeToProjet_unknownProjet_throwsNotFound() {
+        when(equipeRepository.findById(1L)).thenReturn(Optional.of(equipe(1L)));
+        when(projetRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> equipeService.assignEquipeToProjet(1L, 99L));
+    }
+
+    @Test
+    void updateEquipe_and_getById() {
+        Equipe e = equipe(3L);
+        when(equipeRepository.save(e)).thenReturn(e);
+        when(equipeRepository.findById(3L)).thenReturn(Optional.of(e));
+
+        assertEquals(3L, equipeService.updateEquipe(e).getId());
+        assertNotNull(equipeService.getEquipeById(3L));
     }
 
     @Test
