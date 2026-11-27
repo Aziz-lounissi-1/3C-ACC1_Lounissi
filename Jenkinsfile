@@ -9,15 +9,22 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'PUSH_DOCKERHUB', defaultValue: true,
+        string(name: 'DOCKERHUB_USER', defaultValue: 'lounissiaziz',
+               description: 'Compte Docker Hub (minuscules)')
+        booleanParam(name: 'PUSH_DOCKERHUB', defaultValue: false,
                      description: 'Pousser l\'image sur Docker Hub (credential "dockerhub-creds" requis)')
     }
 
     environment {
-        // Nom de l'image Docker Hub : <compte>/nomprenom-classe-nomprojet (Docker impose les minuscules)
-        DOCKER_IMAGE = 'CHANGE_ME_DOCKERHUB_USER/CHANGE_ME_nomprenom-classe-gestionprojets'
+        // Image : nomprenom_classe_nomProjet (Docker impose les minuscules)
+        DOCKER_IMAGE = "${params.DOCKERHUB_USER}/lounissiaziz_3c-acc1_gestionprojets"
         IMAGE_TAG    = "${env.BUILD_NUMBER}"
         SONAR_URL    = 'http://localhost:9000'
+    }
+
+    triggers {
+        // Verifie GitHub toutes les 5 min (un webhook demande une URL publique : voir ngrok)
+        pollSCM('H/5 * * * *')
     }
 
     options {
@@ -57,7 +64,6 @@ pipeline {
                         sh '''
                           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
                               -Dsonar.host.url=$SONAR_URL \
-                              -Dsonar.token=$SONAR_TOKEN \
                               -Dsonar.login=$SONAR_TOKEN \
                               -Dsonar.projectKey=gestion-projets
                         '''
