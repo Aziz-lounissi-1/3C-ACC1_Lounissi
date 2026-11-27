@@ -1,0 +1,54 @@
+# Backend Spring Boot : image Docker Hub, Service "backend" (NodePort 30089)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels: { app: backend }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8089"
+    spec:
+      containers:
+        - name: backend
+          image: lounissi/lounissiaziz_3c-acc1_gestionprojets:latest   # tag remplace par Jenkins
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: mysql-secret, key: MYSQL_ROOT_PASSWORD } }
+          ports:
+            - containerPort: 8089
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8089 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8089 }
+            initialDelaySeconds: 90
+            periodSeconds: 20
+          resources:
+            requests: { memory: "384Mi", cpu: "250m" }
+            limits:   { memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: NodePort
+  selector: { app: backend }
+  ports:
+    - port: 8089
+      targetPort: 8089
+      nodePort: 30089

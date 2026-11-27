@@ -1,4 +1,4 @@
-# Livraison continue : MySQL + backend Spring + monitoring (Prometheus, Grafana)
+# Livraison continue : MySQL + backend Spring + frontend Angular + monitoring (Prometheus, Grafana)
 # Lance par le pipeline Jenkins (stage "Deploy") ou a la main :  docker compose up -d
 # DOCKER_IMAGE est fourni par Jenkins ; valeur par defaut = image construite localement.
 services:
@@ -29,6 +29,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: root
     ports:
       - "8089:8089"
+    restart: unless-stopped
+
+  frontend:
+    image: ${DOCKER_IMAGE_FRONT:-gestion-projets-frontend}:${IMAGE_TAG:-latest}
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
     restart: unless-stopped
 
   prometheus:
