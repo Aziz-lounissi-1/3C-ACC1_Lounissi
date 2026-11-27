@@ -9,9 +9,9 @@ pipeline {
     }
 
     parameters {
-        string(name: 'DOCKERHUB_USER', defaultValue: 'lounissiaziz',
+        string(name: 'DOCKERHUB_USER', defaultValue: 'lounissi',
                description: 'Compte Docker Hub (minuscules)')
-        booleanParam(name: 'PUSH_DOCKERHUB', defaultValue: false,
+        booleanParam(name: 'PUSH_DOCKERHUB', defaultValue: true,
                      description: 'Pousser l\'image sur Docker Hub (credential "dockerhub-creds" requis)')
     }
 
