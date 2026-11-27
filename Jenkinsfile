@@ -30,6 +30,7 @@ pipeline {
     }
 
     options {
+        disableConcurrentBuilds()   // un seul deploiement a la fois (compose + kubernetes)
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
