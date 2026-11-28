@@ -1,6 +1,6 @@
 # Livraison continue : MySQL + backend Spring + frontend Angular + monitoring (Prometheus, Grafana)
 # Lance par le pipeline Jenkins (stage "Deploy") ou a la main :  docker compose up -d
-# DOCKER_IMAGE est fourni par Jenkins ; valeur par defaut = image construite localement.
+# DOCKER_IMAGE / IMAGE_TAG sont fournis par Jenkins ; par defaut = images Docker Hub :latest (lancement manuel).
 services:
   mysql:
     image: mysql:8.0
@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: ${DOCKER_IMAGE:-gestion-projets-backend}:${IMAGE_TAG:-latest}
+    image: ${DOCKER_IMAGE:-lounissi/lounissiaziz_3c-acc1_gestionprojets}:${IMAGE_TAG:-latest}
     container_name: backend
     depends_on:
       mysql:
@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ${DOCKER_IMAGE_FRONT:-gestion-projets-frontend}:${IMAGE_TAG:-latest}
+    image: ${DOCKER_IMAGE_FRONT:-lounissi/lounissiaziz_3c-acc1_gestionprojets-frontend}:${IMAGE_TAG:-latest}
     container_name: frontend
     depends_on:
       - backend
